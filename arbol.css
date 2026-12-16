@@ -1,0 +1,37 @@
+@font-face{font-family:Nunito;font-weight:700;src:url("fuentes/nunito-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url("fuentes/nunito-latin-900-normal.woff2") format("woff2")}
+:root{color-scheme:only light}
+.dib{display:block;width:100%;height:100%;overflow:visible}
+.noche{position:absolute;inset:0;width:100%;height:100%}
+.titila{animation:titila 3.4s calc(var(--i)*-.7s) infinite ease-in-out}
+.arbol{display:block;width:100%;height:100%;overflow:visible;--avance:0}
+.arbol .ramas{filter:brightness(calc(.74 + var(--avance)*.32))}
+.arbol .halo{opacity:0}
+.arbol .brillo{opacity:.12}
+.arbol .luz:not(.si) .foco{fill:#4C6A5C}
+.arbol .luz.si .halo{opacity:.28;animation:brilla 1.8s calc(var(--i)*-.4s) infinite ease-in-out}
+.arbol .luz.si .brillo{opacity:.9}
+.arbol .hueco{opacity:.5}
+.arbol .cosa{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.arbol .adorno.si .cosa{transform:scale(1)}
+.arbol .punta>svg{filter:grayscale(1) brightness(.6)}
+.arbol .aura{opacity:0}
+.arbol.completo .punta>svg{filter:none}
+.arbol.completo .aura{opacity:.35;animation:brilla 1.6s infinite ease-in-out}
+.copo{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;pointer-events:none;animation:nieva linear infinite}
+.papel{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;pointer-events:none;animation:papel linear forwards}
+@keyframes titila{50%{opacity:.25}}
+@keyframes brilla{50%{opacity:.55}}
+@keyframes nieva{to{transform:translate(40px,105vh)}}
+@keyframes papel{to{transform:translate(var(--dx),108vh) rotate(var(--g))}}
+.guirnalda{position:absolute;left:0;top:0;width:100%;display:block;pointer-events:none}
+.vuelo{position:absolute;left:0;pointer-events:none;animation:vuela 30s linear infinite}
+@keyframes vuela{0%{transform:translate(-110%,40px) rotate(-3deg)}45%,100%{transform:translate(105vw,-30px) rotate(-3deg)}}
+.arbol.toca .adorno{cursor:pointer;outline:0}
+.arbol.toca .cosa{transform:scale(1)}
+.arbol.toca .adorno:not(.si) .cosa{animation:llama 1.8s calc(var(--i)*-.3s) infinite ease-in-out}
+.arbol.toca .adorno:active .cosa{animation:none;transform:scale(.9)}
+.arbol .adorno.si .aro{fill:#FFC93C}
+.arbol.toca .adorno:focus-visible .aro{fill:#fff}
+.baston.baston{border:9px solid transparent;background:linear-gradient(#FFF6EA,#FFF6EA) padding-box,repeating-linear-gradient(-45deg,#DA291C 0 14px,#fff 14px 28px) border-box}
+@keyframes llama{50%{transform:scale(1.1)}}
