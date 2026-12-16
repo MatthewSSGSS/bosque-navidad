@@ -1,28 +1,60 @@
-// Sonidos hechos en el navegador, más la voz que lee en español.
+// Música y sonidos hechos en el navegador, más la voz que lee en español.
 (() => {
   'use strict';
-  let ac=null,activo=true,reloj=0,paso=0,sigue=0,musicaOn=false;
-  function ctx(){ if(!ac){const K=window.AudioContext||window.webkitAudioContext;if(K)ac=new K();} if(ac&&ac.state==='suspended')ac.resume(); return ac; }
-  function nota(f,cuando=0,dur=.3,tipo='triangle',vol=.16){
-    if(!activo||!ctx())return;
-    const t=ac.currentTime+cuando,o=ac.createOscillator(),g=ac.createGain();
-    o.type=tipo;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
-    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.03);
+  let ac=null,bus=null,eco=null,ruido=null,activo=true,reloj=0,musicaOn=false;
+  function ctx(){
+    if(!ac){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;ac=new K();
+      const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;comp.connect(ac.destination);bus=ac.createGain();bus.connect(comp);
+      // Eco suave, como de salón.
+      const n=Math.floor(ac.sampleRate*1.7),im=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=im.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3.2;}
+      const cv=ac.createConvolver();cv.buffer=im;const g=ac.createGain();g.gain.value=.5;eco=ac.createGain();eco.connect(cv).connect(g).connect(comp);
+      ruido=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const r=ruido.getChannelData(0);for(let i=0;i<r.length;i++)r[i]=Math.random()*2-1;}
+    if(ac.state==='suspended')ac.resume();return ac;
   }
-  const campana=(f,c=0,v=.15)=>{nota(f,c,.9,'triangle',v);nota(f*2.76,c,.35,'sine',v*.28);};
-  const lista=(a,s,v)=>a.forEach((f,i)=>campana(f,i*s,v));
-  // Jingle Bells y We Wish You a Merry Christmas, melodías tradicionales.
-  const M={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,g:392,a:440,b:493.88};
-  const melodia='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4 _2 g1 C1 C.5 D.5 C.5 b.5 a1 a1 a1 D1 D.5 E.5 D.5 C.5 b1 g1 g1 E1 E.5 F.5 E.5 D.5 C1 a1 g.5 g.5 a1 D1 b1 C2 _4'.split(' ').map(x=>[x[0],+x.slice(1)]);
+  function voz(f,t,dur,vol,tipo='triangle',ataque=.008,ec=.25){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+ataque);g.gain.exponentialRampToValueAtTime(.0006,t+Math.max(dur,ataque+.05));
+    o.connect(g);g.connect(bus);if(ec){const e=ac.createGain();e.gain.value=ec;g.connect(e).connect(eco);}o.start(t);o.stop(t+Math.max(dur,ataque+.05)+.05);
+  }
+  function soplo(t,dur,vol,tipo,fr,q=1){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ruido;s.loop=true;f.type=tipo;f.frequency.value=fr;f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(bus);s.start(t,Math.random()*.8);s.stop(t+dur+.02);}
+  const caja=(f,t,v,d=1)=>{voz(f,t,d,v);voz(f*2,t,d*.6,v*.35,'sine');voz(f*4.02,t,d*.25,v*.16,'sine');};
+  const cascabel=(t,v)=>{soplo(t,.09,v,'bandpass',7800,2.5);soplo(t+.02,.06,v*.6,'bandpass',10500,3);};
+  const si=f=>{if(activo&&ctx())f(ac.currentTime+.01);};
+  const lista=(a,s,v)=>si(t=>a.forEach((f,i)=>caja(f,t+i*s,v)));
+
+  // Villancicos tradicionales: [pulsos por compás, tempo, compás de entrada, melodía, acordes].
+  const JB='E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 ';
+  const CANTOS=[
+    [4,196,0,'G4 1 E5 1 D5 1 C5 1 G4 3 G4 .5 G4 .5 G4 1 E5 1 D5 1 C5 1 A4 4 A4 1 F5 1 E5 1 D5 1 B4 4 G5 1 G5 1 F5 1 D5 1 E5 4 G4 1 E5 1 D5 1 C5 1 G4 4 G4 1 E5 1 D5 1 C5 1 A4 3 A4 1 A4 1 F5 1 E5 1 D5 1 G5 1 G5 1 G5 1 G5 1 A5 1 G5 1 F5 1 D5 1 C5 2 G5 2 '+JB+'E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 '+JB+'G5 1 G5 1 F5 1 D5 1 C5 4','C C C F F G G C C C C F F G G C C C C C F C D G C C C C F C G C'],
+    [3,168,1,'G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 2 '.repeat(2),'C F D G E a G C C F D G E a G C'],
+    [4,184,0,'G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 D5 .5 E5 .5 F5 .5 D5 .5 E5 1.5 D5 .5 C5 1 B4 1 C5 2 '.repeat(2)+'D5 1.5 E5 .5 F5 1 D5 1 E5 1.5 F5 .5 G5 1 D5 1 E5 .5 Fs5 .5 G5 1 A5 .5 B5 .5 C6 1 B5 1 A5 1 G5 2 G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 A5 .5 A5 .5 A5 .5 A5 .5 G5 1.5 F5 .5 E5 1 D5 1 C5 2','C C G C C C G C G C C G C C F C'],
+    [2,104,0,'C6 1 B5 .75 A5 .25 G5 1.5 F5 .5 E5 1 D5 1 C5 1.5 G5 .5 A5 1.5 A5 .5 B5 1.5 B5 .5 C6 1.5 C6 .5 C6 .5 B5 .5 A5 .5 G5 .5 G5 .75 F5 .25 E5 .5 C6 .5 C6 .5 B5 .5 A5 .5 G5 .5 G5 .75 F5 .25 E5 .5 E5 .5 E5 .5 E5 .5 E5 .5 E5 .25 F5 .25 G5 1.5 F5 .25 E5 .25 D5 .5 D5 .5 D5 .5 D5 .25 E5 .25 F5 1.5 E5 .25 D5 .25 C5 .5 C6 1 A5 .5 G5 .75 F5 .25 E5 .5 F5 .5 E5 1 D5 1 C5 2','C C G C F G C C C C C C C G G C C G C']];
+  const ST={C:0,D:2,E:4,F:5,Fs:6,G:7,A:9,B:11},hz=m=>440*2**((m-69)/12),midi=n=>{const [,l,o]=n.match(/([A-Z]s?)(\d)/);return 12*(+o+1)+ST[l];};
+  const AC={C:[48,64,67,72],F:[41,65,69,72],G:[43,62,67,71],D:[50,66,69,72],E:[40,64,68,71],a:[45,64,69,72]};
+  function armar([B,bpm,ent,mel,ac]){
+    const p=60/bpm,ev=[],m=mel.trim().split(/\s+/);let b=0;
+    for(let i=0;i<m.length;i+=2){const d=+m[i+1],n=midi(m[i]);ev.push([b*p,t=>{caja(hz(n),t,.13,Math.max(.5,d*p*1.5));caja(hz(n+12),t,.03,.5);}]);b+=d;}
+    ac.split(' ').forEach((a,k)=>{const t0=(ent+k*B)*p,[bj,...n]=AC[a];
+      ev.push([t0,t=>{voz(hz(bj),t,p*1.6,.2,'triangle',.01,.05);n.forEach(x=>voz(hz(x-12),t,p*B*1.05,.022,'sawtooth',.18,.5));}]);
+      for(let q=1;q<B;q++){if(B===4&&q===2)ev.push([t0+q*p,t=>voz(hz(bj+(bj>45?-5:7)),t,p*1.4,.17,'triangle',.01,.05)]);else ev.push([t0+q*p,t=>n.forEach((x,i)=>voz(hz(x),t+i*.012,.28,.035,'triangle',.005,.3))]);}
+      for(let q=0;q<B*(B===2?4:2);q++)ev.push([t0+q*p/(B===2?2:1)/ (B===2?1:2),t=>cascabel(t,q%2?.03:.07)]);});
+    return{ev:ev.sort((x,y)=>x[0]-y[0]),dur:b*p+1.1};
+  }
+  let canto=null,num=0,inicio=0,pos=0;
   function tocar(){
-    if(!musicaOn||!activo||!ac)return;
-    while(sigue<ac.currentTime+.6){const [n,d]=melodia[paso++%melodia.length];if(sigue<ac.currentTime)sigue=ac.currentTime+.05;if(n!=='_')campana(M[n],sigue-ac.currentTime,.06);sigue+=d*.3;}
+    if(!musicaOn||!activo||!ac)return;const hasta=ac.currentTime+.9;
+    for(;;){if(!canto){canto=armar(CANTOS[num++%CANTOS.length]);inicio=Math.max(inicio,ac.currentTime+.15);pos=0;}
+      while(pos<canto.ev.length&&inicio+canto.ev[pos][0]<hasta){const [d,f]=canto.ev[pos++];if(inicio+d>ac.currentTime-.02)f(Math.max(ac.currentTime,inicio+d));}
+      if(pos<canto.ev.length)return;inicio+=canto.dur;canto=null;if(inicio>hasta)return;}
   }
   const X={
-    clic(){nota(520,0,.09,'sine',.12);}, pop(){nota(340,0,.07,'sine',.2);nota(680,.05,.1,'sine',.15);},
-    bien(){lista([659,880],.09,.15);}, oro(){lista([784,988,1318],.07,.14);}, mal(){nota(210,0,.18,'sine',.2);nota(160,.13,.25,'sine',.2);},
-    luz(i=0){campana([523,587,659,784,880,1046][i%6],0,.15);}, gana(){lista([523,659,784,1046,784,1046,1318],.12,.16);},
-    musica(si){musicaOn=si;clearInterval(reloj);if(si&&ctx()){sigue=0;reloj=setInterval(tocar,200);tocar();}}, suena:()=>musicaOn,
+    clic(){si(t=>{caja(1046,t,.08,.25);cascabel(t,.06);});}, pop(){si(t=>{voz(380,t,.08,.2,'sine');voz(760,t+.05,.12,.16,'sine');cascabel(t+.05,.08);});},
+    bien(){lista([659,988],.08,.14);si(t=>cascabel(t,.1));}, oro(){lista([784,988,1318,1568],.06,.13);si(t=>{cascabel(t,.1);cascabel(t+.12,.1);});}, mal(){si(t=>{voz(220,t,.2,.2,'sine');voz(165,t+.13,.3,.2,'sine');});},
+    luz(i=0){lista([[523,784],[587,880],[659,988],[784,1175],[880,1318],[1046,1568]][i%6],.05,.12);},
+    gana(){si(t=>{[[523,659,784],[587,698,880],[659,784,1046],[784,1046,1318]].forEach((a,i)=>a.forEach(f=>caja(f,t+i*.15+(i===3?.06:0),.07,i===3?1.8:.5)));for(let i=0;i<9;i++)cascabel(t+i*.09,.09);[1568,2093,2637].forEach((f,i)=>caja(f,t+.6+i*.07,.05,1));});},
+    truena(){si(t=>{soplo(t,.5,.09,'lowpass',420);soplo(t+.18,.5,.02,'highpass',5200);});},
+    musica(on){musicaOn=on;clearInterval(reloj);canto=null;if(on&&ctx()){inicio=0;reloj=setInterval(tocar,250);tocar();}}, suena:()=>musicaOn,
+    // Para probar la música sin parlantes.
+    cantos:()=>CANTOS.map(c=>{const m=c[3].trim().split(/\s+/);let b=0;for(let i=1;i<m.length;i+=2)b+=+m[i];return[b,c[2]+c[4].split(' ').length*c[0]];}),
     activo:()=>activo, alternar(){activo=!activo;if(!activo)X.callar();return activo;},
     callar(){try{speechSynthesis.cancel();}catch(e){}},
     decir(texto){

@@ -27,13 +27,14 @@
     ayuda:['Lleva el trineo con tu dedo. Recoge los regalos y no choques con los árboles.','Lleva el trineo con tu dedo. Recoge regalos y esquiva árboles y muñecos de nieve.','Cambia de carril con tu dedo. Recoge regalos y esquiva todo: el trineo acelera.'],
     iniciar(c){
       const pista=document.createElement('div');pista.className='pista';c.area.appendChild(pista);
-      const dur=30,v0=[210,310,400][c.nivel],cada=[1.35,.95,.74][c.nivel];let car=1,x=c.W/2,cosas=[],lados=[],falta=.4,rel=0,lento=0,pts=0,tot=0;
+      const dur=30,v0=[210,310,400][c.nivel],cada=[1.35,.95,.74][c.nivel];let car=1,x=c.W/2,cosas=[],lados=[],falta=.4,rel=0,lento=0,estela=0,pts=0,tot=0;
       const T=Math.min(110,c.W*.27),t=Math.min(82,c.W*.2),carX=i=>c.W*(.5+(i-1)*.27),tr=cosa(c,'trineoAtras',T);tr.style.zIndex=4;
       for(let i=0;i<8;i++)lados.push({e:cosa(c,'pino',70),x:i%2,y:i/8*(c.H+120)-60});
       c.mover(a=>car=lim(Math.floor((a/c.W-.1)/.8*3),0,2));c.texto('0');c.tiempo(dur,()=>c.fin(notas(pts/Math.max(1,tot)),`Recogiste ${uno(pts,'regalo')}.`));
       c.cuadro(d=>{
         const W=c.W,H=c.H,y=H-T*.75;rel+=d;falta-=d;lento=Math.max(0,lento-d);const v=v0*(1+rel/dur*.55)*(lento>0?.45:1),antes=x;x+=(carX(car)-x)*Math.min(1,d*13);
         poner(tr,x,y+Math.sin(rel*22)*2,T,lim((x-antes)*2.2,-18,18)+(lento>0?Math.sin(rel*45)*12:0));
+        estela-=d;if(estela<=0){estela=.07;const e=document.createElement('i'),m=8+Math.random()*9;e.style.cssText=`position:absolute;left:${x+(Math.random()-.5)*T*.7}px;top:${y+T*.42}px;width:${m}px;height:${m}px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #C4DCF1`;c.area.appendChild(e);e.animate([{opacity:1},{transform:`translateY(${50+v*.12}px) scale(.2)`,opacity:0}],420).onfinish=()=>e.remove();}
         lados.forEach(o=>{o.y+=v*d;if(o.y>H+50)o.y-=H+120;poner(o.e,o.x?W-4:4,o.y,70);});
         if(falta<=0&&rel<dur-2){falta=cada*(.85+Math.random()*.3)*(v0/v);const ca=APP.barajar([0,1,2]),n=c.nivel===2&&Math.random()<.4?2:1;
           ca.slice(0,n).forEach(k=>cosas.push({e:cosa(c,azar(c.nivel?['pino','muneco']:['pino']),t),k,y:-t,malo:true}));cosas.push({e:cosa(c,azar(['regalo','regaloVerde','regaloAzul','regaloDorado']),t*.86),k:ca[2],y:-t*(1+Math.random()*.6)});}

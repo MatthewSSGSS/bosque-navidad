@@ -6,32 +6,62 @@
 .titila{animation:titila 3.4s calc(var(--i)*-.7s) infinite ease-in-out}
 .arbol{display:block;width:100%;height:100%;overflow:visible;--avance:0}
 .arbol .ramas{filter:brightness(calc(.74 + var(--avance)*.32))}
-.arbol .halo{opacity:0}
+.arbol .halo{opacity:0;transition:opacity .4s calc(var(--k)*70ms)}
 .arbol .brillo{opacity:.12}
 .arbol .luz:not(.si) .foco{fill:#4C6A5C}
-.arbol .luz.si .halo{opacity:.28;animation:brilla 1.8s calc(var(--i)*-.4s) infinite ease-in-out}
+.arbol .foco{transition:fill .25s calc(var(--k)*70ms)}
+.arbol .luz.si .halo{opacity:.8;animation:brilla 1.9s calc(var(--k)*70ms + var(--i)*.35s + .5s) infinite ease-in-out}
 .arbol .luz.si .brillo{opacity:.9}
 .arbol .hueco{opacity:.5}
 .arbol .cosa{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 .arbol .adorno.si .cosa{transform:scale(1)}
-.arbol .punta>svg{filter:grayscale(1) brightness(.6)}
+.arbol .punta>svg{filter:grayscale(1) brightness(.72);transition:filter .6s}
 .arbol .aura{opacity:0}
 .arbol.completo .punta>svg{filter:none}
-.arbol.completo .aura{opacity:.35;animation:brilla 1.6s infinite ease-in-out}
-.copo{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;pointer-events:none;animation:nieva linear infinite}
+.arbol.completo .aura{opacity:1;animation:brilla 1.6s infinite ease-in-out}
+.copo{position:absolute;top:-28px;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;animation:nieva linear infinite}
+.copo.cristal{background:none}
 .papel{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;pointer-events:none;animation:papel linear forwards}
 @keyframes titila{50%{opacity:.25}}
-@keyframes brilla{50%{opacity:.55}}
-@keyframes nieva{to{transform:translate(40px,105vh)}}
+@keyframes brilla{50%{opacity:.35}}
+@keyframes nieva{50%{transform:translate(calc(var(--v,40px)*-.4),54vh) rotate(160deg)}to{transform:translate(var(--v,40px),108vh) rotate(340deg)}}
 @keyframes papel{to{transform:translate(var(--dx),108vh) rotate(var(--g))}}
 .guirnalda{position:absolute;left:0;top:0;width:100%;display:block;pointer-events:none}
-.vuelo{position:absolute;left:0;pointer-events:none;animation:vuela 30s linear infinite}
-@keyframes vuela{0%{transform:translate(-110%,40px) rotate(-3deg)}45%,100%{transform:translate(105vw,-30px) rotate(-3deg)}}
+.vuelo{position:absolute;left:0;pointer-events:none;animation:vuela 26s linear infinite}
+@keyframes vuela{0%{transform:translate(-110%,60px) rotate(-5deg)}25%{transform:translate(20vw,10px) rotate(-2deg)}55%,100%{transform:translate(108vw,-50px) rotate(-5deg)}}
 .arbol.toca .adorno{cursor:pointer;outline:0}
 .arbol.toca .cosa{transform:scale(1)}
 .arbol.toca .adorno:not(.si) .cosa{animation:llama 1.8s calc(var(--i)*-.3s) infinite ease-in-out}
 .arbol.toca .adorno:active .cosa{animation:none;transform:scale(.9)}
-.arbol .adorno.si .aro{fill:#FFC93C}
 .arbol.toca .adorno:focus-visible .aro{fill:#fff}
 .baston.baston{border:9px solid transparent;background:linear-gradient(#FFF6EA,#FFF6EA) padding-box,repeating-linear-gradient(-45deg,#DA291C 0 14px,#fff 14px 28px) border-box}
 @keyframes llama{50%{transform:scale(1.1)}}
+.arbol .ramas{transition:filter .8s}
+.arbol .luce{opacity:0}
+.arbol .adorno.si .luce{opacity:1;animation:brilla 2.4s calc(var(--i)*-.4s) infinite ease-in-out}
+.arbol .rayos{opacity:0;transform-box:view-box;transform-origin:300px 46px}
+.arbol.completo .rayos{opacity:.34;animation:gira 16s linear infinite}
+.arbol.completo .laestrella{animation:late 1.2s infinite ease-in-out;transform-box:fill-box;transform-origin:50% 50%}
+.arbol .destellos{display:none}
+.arbol.completo .destellos{display:inline}
+.destello{transform:scale(0);animation:destella 2.2s calc(var(--i)*-.37s) infinite ease-in-out}
+.humo{animation:humo 4.5s calc(var(--i)*-1.1s) infinite ease-out;transform-box:fill-box;transform-origin:50% 50%}
+.vela{animation:titila 5s calc(var(--i)*-.8s) infinite ease-in-out}
+.trota{animation:trota .55s calc(var(--i)*-.18s) infinite ease-in-out}
+.rueda{animation:gira 1.6s linear infinite}
+.aurora{position:absolute;inset:0 0 35%;overflow:hidden;pointer-events:none;mix-blend-mode:screen;opacity:.75}
+.aurora i{position:absolute;left:-30%;top:-12%;width:95%;height:105%;background:radial-gradient(50% 46% at 50% 50%,rgba(72,232,170,.62),rgba(72,232,170,0));animation:aurora 13s infinite alternate ease-in-out}
+.aurora i:nth-child(2){left:20%;background:radial-gradient(50% 42% at 50% 46%,rgba(150,110,255,.6),rgba(150,110,255,0));animation-duration:17s;animation-delay:-6s}
+.aurora i:nth-child(3){left:55%;top:-25%;background:radial-gradient(50% 44% at 50% 50%,rgba(80,200,255,.5),rgba(80,200,255,0));animation-duration:21s;animation-delay:-9s}
+.fugaz{position:absolute;left:78%;top:9%;width:150px;height:3px;border-radius:9px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0));opacity:0;animation:fugaz 11s 3s infinite}
+.fugaz.b{left:42%;top:5%;animation-delay:8.5s;animation-duration:14s}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes late{50%{transform:scale(1.14) rotate(5deg)}}
+@keyframes destella{0%,60%,100%{transform:scale(0) rotate(0)}30%{transform:scale(1) rotate(60deg)}}
+@keyframes humo{0%{transform:translate(0,0) scale(.4);opacity:.75}100%{transform:translate(-26px,-62px) scale(2.1);opacity:0}}
+@keyframes trota{50%{transform:translateY(-7px) rotate(-4deg)}}
+@keyframes aurora{0%{transform:translateX(-8%) skewX(-16deg) scaleY(.85)}100%{transform:translateX(16%) skewX(14deg) scaleY(1.2)}}
+@keyframes fugaz{0%{opacity:0;transform:rotate(-28deg) translateX(0)}1%{opacity:1}9%,100%{opacity:0;transform:rotate(-28deg) translateX(-520px)}}
+@media (prefers-reduced-motion:reduce){.vuelo,.fugaz,.aurora i,.destello,.trota{animation:none}}
+.ligero .aurora,.ligero .fugaz,.ligero .copo:nth-of-type(n+12),.jugando .aurora,.jugando .fugaz,.jugando .vuelo{display:none}
+.ligero .halo,.ligero .titila,.ligero .vela,.ligero .humo,.ligero .destello,.ligero .luce,.ligero .arbol,.ligero .rayos,.ligero .aura,.jugando #fondo .titila,.jugando .vela,.jugando .humo{animation:none!important}

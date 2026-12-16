@@ -66,7 +66,7 @@
 
   async function logro(p){
     abrirCapa(`<div class="logro"><h2>¡Prendiste tu árbol, ${esc(p.nombre)}!</h2><p class="puesto" hidden></p><div class="dos"><div>${ARTE.arbol()}</div><div class="v"></div></div><p>Mira la pantalla: ahí está el tuyo.</p><button class="boton otro">Que juegue otro niño</button><button class="boton claro sigo">Seguir jugando</button></div>`);
-    ARTE.pintarArbol(capa,p.juegos);poneMuneco($('.v',capa),'valen',true);confeti(capa,90);SON.gana();if(p.nivel===0)SON.decir(`¡Muy bien, ${p.nombre}! ¡Prendiste tu árbol!`);
+    ARTE.pintarArbol(capa,p.juegos);poneMuneco($('.v',capa),'valen',true);confeti(capa,60);EFE.fuegos(capa,6);SON.gana();if(p.nivel===0)SON.decir(`¡Muy bien, ${p.nombre}! ¡Prendiste tu árbol!`);
     $('.otro',capa).onclick=()=>{cerrarCapa();entrada();};$('.sigo',capa).onclick=()=>{cerrarCapa();casa();};
     if(!p.puesto)await enviar(p);
     const e=$('.puesto',capa);if(e&&p.puesto){e.textContent=`Árbol número ${p.puesto} del bosque`;e.hidden=false;}
@@ -83,7 +83,8 @@
     app.innerHTML=`<section class="juego"><header><button class="redondo atras" aria-label="Salir">${IC.atras}</button><div class="medio">${j.nombre}</div><div class="mini">${ARTE.arbol()}</div><button class="redondo son" aria-label="Sonido">${IC.son()}</button></header><div class="tiempo" hidden><i></i></div><div class="area"></div></section>`;
     botonSon($('.son'));ARTE.pintarArbol($('.mini'),yo.juegos);
     const area=$('.area'),medio=$('.medio'),barra=$('.tiempo'),relojes=[];let vivo=true;
-    const parar=detener=()=>{vivo=false;relojes.forEach(clearTimeout);SON.callar();detener=null;};
+    document.body.classList.add('jugando');
+    const parar=detener=()=>{vivo=false;document.body.classList.remove('jugando');relojes.forEach(clearTimeout);SON.callar();detener=null;};
     const c={area,nivel:yo.nivel,get W(){return area.clientWidth;},get H(){return area.clientHeight;},
       texto:s=>medio.textContent=s,
       despues(ms,f){relojes.push(setTimeout(()=>vivo&&f(),ms));},
@@ -91,7 +92,7 @@
       // Barra de tiempo. Devuelve una función para detenerla antes.
       tiempo(s,f){barra.hidden=false;const i=barra.firstChild;let q=s,on=true;const g0={};let u=0;const g=t=>{if(!vivo||!on)return;if(u)q-=Math.min(.25,(t-u)/1000);u=t;i.style.transform=`scaleX(${Math.max(0,q/s)})`;if(q<=0){on=false;f();return;}requestAnimationFrame(g);};requestAnimationFrame(g);return()=>{on=false;};},
       mover(f){const g=e=>f(e.clientX-area.getBoundingClientRect().left);area.addEventListener('pointermove',g);area.addEventListener('pointerdown',g);},
-      mas(x,y,t,col='#FFE08A'){const e=document.createElement('b');e.className='mas';e.textContent=t;e.style.cssText=`left:${x}px;top:${y}px;color:${col}`;e.onanimationend=()=>e.remove();area.appendChild(e);},
+      mas(x,y,t,col='#FFE08A'){const e=document.createElement('b');e.className='mas';e.textContent=t;e.style.cssText=`left:${x}px;top:${y}px;color:${col}`;e.onanimationend=()=>e.remove();area.appendChild(e);const q=area.getBoundingClientRect();if(/\+/.test(t))EFE.chispas(q.left+x+18,q.top+y+26,8,58);else{area.classList.remove('golpe');void area.offsetWidth;area.classList.add('golpe');}},
       fin(n,msg){if(!vivo)return;parar();terminar(j,n,msg);}};
     $('.atras').onclick=()=>{parar();SON.clic();casa();};
     j.iniciar(c);
@@ -111,8 +112,9 @@
   window.APP={JUEGOS,registrar:j=>JUEGOS.push(j),barajar,
     arrancar(){
       const o=ARTE.GRUPOS.map(g=>g[0]);JUEGOS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));
-      const f=$('#fondo');f.innerHTML=ARTE.noche()+ARTE.vuelo()+ARTE.guirnalda();for(let i=0;i<14;i++){const c=document.createElement('i'),t=4+Math.random()*6;c.className='copo';c.style.cssText=`left:${Math.random()*100}%;width:${t}px;height:${t}px;animation-duration:${8+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;f.appendChild(c);}
+      const f=$('#fondo');f.innerHTML=ARTE.fondo();EFE.nieve(f,22);f.insertAdjacentHTML('beforeend',ARTE.guirnalda());
+      document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.adorno')&&!e.target.closest('.hueco-d'))EFE.chispas(e.clientX,e.clientY,7,46);});
       document.addEventListener('contextmenu',e=>e.preventDefault());
-      entrada();mem.perfiles.forEach(enviar);
+      EFE.vigilar();entrada();mem.perfiles.forEach(enviar);
     }};
 })();
