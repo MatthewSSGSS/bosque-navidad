@@ -109,3 +109,14 @@ h1,h2,p{margin:0}h1,h2{font-weight:900;line-height:1.08;text-wrap:balance}
 @keyframes invita{50%{transform:translateY(-4px)}}
 @keyframes brinca{50%{transform:translateY(-9px) rotate(3deg)}}
 @keyframes crecearbol{from{transform:scale(.2);transform-origin:50% 100%}}
+.flota{position:absolute;left:0;top:0;touch-action:none}.flota svg{width:100%;height:100%;display:block}
+.arma{position:absolute;inset:0 0 218px;display:grid;place-items:center}.arma svg{width:100%;height:100%;position:absolute;inset:0}
+.arma-b{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.arma-b .listo-b{grid-column:1/-1}.arma-b .boton{min-height:54px;padding:6px}
+.sorpresa{padding:4px}.suelo{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#fff,#BFD9F2);border-top:6px solid #fff}
+.pata{animation:trota .3s infinite}.pata.dos{animation-delay:-.15s}
+.simon{position:absolute;inset:4px 16px 18px;margin:auto;max-height:480px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+.simon button{border-radius:28px;padding:12%;min-height:0;filter:brightness(.78);transition:transform .12s,filter .12s}.simon .suena{filter:brightness(1.15);transform:scale(1.06);box-shadow:0 0 0 7px #fff,0 0 46px 10px #FFE08A}
+.pieza{overflow:hidden;position:relative;border-radius:8px}.pieza>div{position:absolute;left:0;top:0}.pieza svg{display:block}.pieza.sel{outline:6px solid #FFD35A;z-index:2}.pieza.bien::after{content:"";position:absolute;inset:0;border:4px solid #5DDB94;border-radius:8px}
+.pal{position:absolute;inset:4px 14px 18px;display:flex;flex-direction:column;gap:20px;justify-content:center}.pal .q{background:var(--papel);color:var(--tinta);border-radius:24px;padding:26px 16px;font-size:25px;line-height:1.15;font-weight:900;text-align:center;text-wrap:balance}
+.huecos,.letras{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.huecos b{width:min(9%,40px);height:46px;border-bottom:5px solid #FFD35A;font-size:30px;font-weight:900;text-align:center;line-height:44px;text-shadow:0 2px 4px #0B1238}
+.letras{gap:10px}.letras button{width:62px;height:62px;border-radius:16px;background:linear-gradient(#FFFDF6,#EBD3AC);color:var(--tinta);font-size:32px;font-weight:900;box-shadow:0 5px 0 #B98E55}.letras button:disabled{opacity:.18}.letras .no{animation:tiembla .3s}

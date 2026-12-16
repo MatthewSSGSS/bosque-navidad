@@ -10,7 +10,9 @@
   const IC={atras:trazo('<path d="M15 4l-8 8 8 8"/>'),gente:trazo('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M17 5a4 4 0 0 1 0 7M19 15c2 1 3 3 3 6"/>'),
     son:()=>SON.activo()?trazo('<path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 2 1.5 4 0 6M20 6c3 4 3 8 0 12"/>'):trazo('<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>')};
   const AVATARES=['reno','pinguino','duende','muneco','jengibre','santa','bunuelo','estrella'];
-  const JUEGOS=[];
+  const JUEGOS=[],VAR={};
+  // El juego de cada bola depende de la edad.
+  const deEdad=(id,n)=>VAR[id+n]||JUEGOS.find(j=>j.id===id);
   let mem={ronda:'',perfiles:[]}, yo=null, porPrender=null, detener=null; const pendientes=new Set();
   try{mem={...mem,...JSON.parse(localStorage.bosque||'{}')};}catch(e){}
   const guardar=()=>{try{localStorage.bosque=JSON.stringify(mem);}catch(e){}};
@@ -55,12 +57,12 @@
   }
 
   function casa(){
-    const nuevo=porPrender;porPrender=null;
+    const nuevo=porPrender;porPrender=null;ARTE.iconos=Object.fromEntries(JUEGOS.map(j=>[j.id,deEdad(j.id,yo.nivel).icono]));
     const n=Object.keys(yo.juegos).length, antes={...yo.juegos}; if(nuevo)delete antes[nuevo];
     app.innerHTML=`<section class="casa"><header><div class="yo"><i>${ARTE.svg(yo.avatar)}</i><span>${esc(yo.nombre)}</span></div><button class="redondo son" aria-label="Sonido">${IC.son()}</button><button class="redondo gente" aria-label="Cambiar de niño">${IC.gente}</button></header>
       <div class="elarbol">${ARTE.arbol(true)}</div><p class="va"><b>${n===0?'Toca una bola para jugar':n<6?`Llevas ${n} de 6. ¡Toca otra bola!`:'¡Tu árbol está encendido!'}</b></p></section>`;
     ARTE.pintarArbol(app,antes); botonSon($('.son')); $('.gente').onclick=()=>{SON.clic();entrada();};
-    app.querySelectorAll('.adorno').forEach(b=>{const j=JUEGOS.find(x=>x.id===b.dataset.g),ir=()=>{SON.clic();presentar(j);};b.setAttribute('aria-label',j.nombre);b.onclick=ir;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')ir();};});
+    app.querySelectorAll('.adorno').forEach(b=>{const j=deEdad(b.dataset.g,yo.nivel),ir=()=>{SON.clic();presentar(j);};b.setAttribute('aria-label',j.nombre);b.onclick=ir;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')ir();};});
     if(nuevo){const quien=yo,marca=$('.elarbol');setTimeout(()=>{if(!marca.isConnected)return;ARTE.pintarArbol(app,quien.juegos);[0,1,2,3].forEach(i=>setTimeout(()=>SON.luz(i+1),i*130));if(n===6)setTimeout(()=>{if(marca.isConnected)logro(quien);},1300);},450);}
   }
 
@@ -109,7 +111,7 @@
     $('.v',capa).onclick=ir(casa);$('.o',capa).onclick=ir(()=>jugar(j));
   }
 
-  window.APP={JUEGOS,registrar:j=>JUEGOS.push(j),barajar,
+  window.APP={JUEGOS,registrar:j=>JUEGOS.push(j),variante:(id,nivel,v)=>{VAR[id+nivel]={...v,id,ayuda:[v.ayuda,v.ayuda,v.ayuda]};},barajar,
     arrancar(){
       const o=ARTE.GRUPOS.map(g=>g[0]);JUEGOS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));
       const f=$('#fondo');f.innerHTML=ARTE.fondo();EFE.nieve(f,22);f.insertAdjacentHTML('beforeend',ARTE.guirnalda());
